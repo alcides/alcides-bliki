@@ -1,0 +1,35 @@
+<section class="related-reading" aria-labelledby="related-reading-title">
+	<div class="related-reading-heading">
+		<div>
+			<p class="reading-eyebrow">Read next</p>
+			<h2 id="related-reading-title">Related articles</h2>
+			<p class="reading-description">Follow a shared topic to your next read.</p>
+		</div>
+		<a class="reading-browse" href="/">All posts <span aria-hidden="true">↗</span></a>
+	</div>
+	<div class="reading-map" data-reading-map>
+		<svg class="reading-map-lines" aria-hidden="true" focusable="false"></svg>
+		<div class="reading-origin" data-reading-node="current">
+			<span class="reading-label"><span class="reading-dot" aria-hidden="true"></span> You are here</span>
+			<p class="reading-current-title">{{ object.title }}</p>
+		</div>
+		<ul class="reading-topics" aria-label="Connecting topics">
+			{% for topic in related_topics %}
+			<li><a class="reading-topic" href="{% url 'tag_page_list' topic.slug %}" data-reading-node="topic-{{ topic.pk }}" data-reading-from="current">{{ topic.name }}</a></li>
+			{% endfor %}
+		</ul>
+		<ul class="reading-articles" aria-label="Recommended articles">
+			{% for post in suggested_posts %}
+			<li>
+				<a class="reading-article" href="{% url 'page_detail' post.slug %}" data-reading-node="post-{{ post.pk }}" data-reading-from="{% for topic in post.shared_topics %}topic-{{ topic.pk }}{% if not forloop.last %} {% endif %}{% endfor %}">
+					<time class="reading-label" datetime="{{ post.pubdate|date:'Y-m-d' }}">{{ post.pubdate|date:"M j, Y" }}</time>
+					<h3>{{ post.title }}</h3>
+					<span class="reading-shared">{% for topic in post.shared_topics %}{{ topic.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</span>
+					<span class="reading-arrow" aria-hidden="true">↗</span>
+				</a>
+			</li>
+			{% endfor %}
+		</ul>
+	</div>
+	<p class="reading-caption"><span class="reading-dot" aria-hidden="true"></span> Connected by shared topics</p>
+</section>

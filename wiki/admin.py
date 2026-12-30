@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from django.contrib import admin
 from django.contrib.auth.models import User
 from django.http import JsonResponse
@@ -14,7 +12,7 @@ from wiki.widgets import AdminMarkdownPreviewWidget
 
 
 def publish(modeladmin, req, qs):
-    qs.update(pubdate=datetime.now())
+    qs.update(pubdate=timezone.now())
 
 
 def _md_link(label, href):

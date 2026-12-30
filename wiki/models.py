@@ -58,3 +58,7 @@ class ImageUpload(models.Model):
 
 	def __str__(self):
 		return f"{self.image}"
+
+
+class ListeningHistory(models.Model):
+    tracks = models.JSONField()

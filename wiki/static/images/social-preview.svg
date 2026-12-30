@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>Alcides Fonseca — Making intelligent software more reliable.</title>
+  <desc>Branded social preview using the portrait from the site's corner, with a black background and yellow accents.</desc>
+  <defs>
+    <clipPath id="portrait"><rect x="76" y="66" width="75" height="75" rx="4"/></clipPath>
+  </defs>
+  <rect width="1200" height="630" fill="#080808"/>
+  <rect x="76" y="191" width="52" height="4" fill="#f3ce42"/>
+  <g stroke="#f3ce42" stroke-width="1" opacity=".14" fill="none">
+    <path d="M940 190 1080 145 1150 270 1018 340 940 190 904 410 1018 340 1110 466 1150 270M1080 145 1018 340M904 410 1110 466"/>
+    <path d="M1018 340 1186 390 1110 466M940 190 850 280 904 410"/>
+  </g>
+  <g fill="#f3ce42" opacity=".48">
+    <circle cx="940" cy="190" r="3"/><circle cx="1080" cy="145" r="3"/>
+    <circle cx="1150" cy="270" r="3"/><circle cx="1018" cy="340" r="4"/>
+    <circle cx="904" cy="410" r="3"/><circle cx="1110" cy="466" r="3"/>
+    <circle cx="850" cy="280" r="2"/><circle cx="1186" cy="390" r="2"/>
+  </g>
+  <image x="76" y="66" width="75" height="75" clip-path="url(#portrait)" xlink:href="data:image/jpeg;base64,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"/>
+  <g font-family="Helvetica, Arial, sans-serif">
+    <text x="173" y="102" font-size="32" font-weight="700" letter-spacing="-1" fill="#f2f0e9">Alcides Fonseca<tspan fill="#f3ce42">.</tspan></text>
+    <text x="174" y="128" font-size="16" fill="#b5b2a5">AI &amp; Programming Languages researcher</text>
+    <text x="73" y="300" font-size="62" font-weight="700" letter-spacing="-2.6" fill="#faf8ee">Making intelligent software</text>
+    <text x="73" y="374" font-size="62" font-weight="700" letter-spacing="-2.6" fill="#f3ce42">more reliable.</text>
+    <text x="76" y="435" font-size="23" fill="#b5b2a5">Ideas on AI, software engineering &amp; programming languages.</text>
+  </g>
+  <path d="M76 510H1124" stroke="#333126"/>
+  <g font-family="Menlo, monospace" font-size="17">
+    <text x="76" y="559" fill="#f2f0e9">alcidesfonseca.com</text>
+    <text x="1124" y="559" text-anchor="end" fill="#f3ce42">BLOG / NOTES / RESEARCH</text>
+  </g>
+</svg>

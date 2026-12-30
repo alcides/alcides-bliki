@@ -4,7 +4,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 
 from .models import Page
-from .feeds import English, Portuguese, All
+from .feeds import English, Portuguese, All, TagFeed
 from .views import HomePageView, PageDetailView, TagPageListView
 
 
@@ -25,7 +25,8 @@ urlpatterns = [
     path('feeds/all/', All()),
 	path('feeds/pt/', Portuguese()),
 	path('feeds/en/', English()),
+    path('feeds/tag/<slug:slug>/', TagFeed(), name='tag_feed'),
     path('', HomePageView.as_view()),
     path('tag/<slug:slug>/', TagPageListView.as_view(), name='tag_page_list'),
-    re_path('^(?!(admin|media|static))(?P<slug>[\w/\-_]*)/$', PageDetailView.as_view(), name="page_detail"),
+    re_path(r'^(?!(admin|media|static))(?P<slug>[\w/.\- ]*)/$', PageDetailView.as_view(), name="page_detail"),
 ]

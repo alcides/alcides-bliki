@@ -23,9 +23,9 @@
 	<link rel="pavatar" href="//alcidesfonseca.com/static/images/alcides_small.jpg" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Reddit+Mono:wght@400;500&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="{% static 'css/alcides-bliki.css' %}?v=theme-icons-2" />
+	<link rel="stylesheet" href="{% static 'css/alcides-bliki.css' %}?v=energy-cache-1" />
 	<link rel="stylesheet" href="{% static 'css/syntax.css' %}" />
-	<link rel="stylesheet" href="{% static 'css/research.css' %}" />
+	<link rel="stylesheet" href="{% static 'css/research.css' %}?v=page-titles-3" />
 
         <!-- Feeds -->
         <link rel="alternate" type="application/rss+xml" title="Alcides Fonseca (pt+en)"
@@ -60,6 +60,7 @@
 			<li><a href="/startups/">Startups</a></li>
 			<li><a href="/research/" rel="me">Research</a></li>
 			<li><a href="/teaching/" rel="me">Teaching</a></li>
+			<li><a href="/talks/">Speaking</a></li>
 				<li><a href="/" rel="me">Blog</a></li>
 			</ul></nav>
 			<button class="theme-toggle" type="button" aria-label="Switch to dark mode" hidden>Dark mode</button>
@@ -74,22 +75,14 @@
 			<div class="clear"></div>
 		</div>
 	</header>
-	<section class="research-intro research-intro-compact" aria-labelledby="research-heading">
-		<canvas id="research-particles" aria-hidden="true"></canvas>
-		<div class="intro-inner">
-			<h1 id="research-heading">Making intelligent software<br><span>more reliable.</span></h1>
-			<p class="intro-description">I work on the intersection of AI, Software Engineering and Programming Languages. Currently, I am applying Formal Methods to Agents, towards AI Safety.</p>
-			<div class="intro-links"><a href="/research/">Explore my research <span aria-hidden="true">↗</span></a><a href="mailto:me@alcidesfonseca.com">Get in touch <span aria-hidden="true">↗</span></a></div>
-			<div class="research-topics"><span>Program synthesis</span><span>Liquid types</span><span>Reliable AI</span><span>Guardrails</span><span>Evals</span></div>
-		</div>
-	</section>
-	<div class="wrap" id="main-content" tabindex="-1">
+	<h1 class="page-title" id="main-content" tabindex="-1"><a href="{{ request.path|iriencode }}{% if page_obj.number > 1 %}?page={{ page_obj.number }}{% endif %}">{% block pagetitle %}Blog{% endblock %}</a></h1>
+	<div class="wrap">
 		<section>
 			{% block content %}{% endblock %}
 		</section>
 	</div>
 	 <footer>
-		Do you want to be updated when I post new content? You can subscribe to <a href="/feeds/all/">my RSS feed</a> or <a href="https://dashboard.mailerlite.com/forms/985884/124069941101987603/share" target="_blank">via email</a>.
+		Do you want to be updated when I post new content? You can subscribe to <a href="/feeds/all/">my RSS feed</a> or <a href="https://alcidesfonseca.ipzmarketing.com/f/ZQObYTNyskE" target="_blank" rel="noopener">via email</a>.
 
 		{% if blogroll_page or lastfm_tracks or bgg_plays %}
 		<div class="footer-columns">
@@ -106,10 +99,10 @@
 
 			{% if lastfm_tracks %}
 			<section class="recent-activity" aria-labelledby="listening-title">
-				<h2 id="listening-title">What I am listening to</h2>
+				<h2 id="listening-title">What I’ve been listening to</h2>
 				<ol>
 					{% for track in lastfm_tracks %}
-					<li>{% if track.now_playing %}<span class="activity-status">Now playing</span>{% endif %}<span class="activity-icon" aria-hidden="true">♪</span><a href="{{ track.url }}">{{ track.name }}</a>{% if track.artist %}<span> — {{ track.artist }}</span>{% endif %}</li>
+					<li><span class="activity-icon" aria-hidden="true">♪</span><a href="{{ track.url }}">{{ track.name }}</a>{% if track.artist %}<span> — {{ track.artist }}</span>{% endif %}</li>
 					{% endfor %}
 				</ol>
 			</section>
@@ -130,7 +123,7 @@
 		{% endif %}
 
 	</footer>
-	<script defer src="{% static 'js/research-particles.js' %}?v=theme-icons-2"></script>
+	<script defer src="{% static 'js/research-particles.js' %}?v=energy-cache-1"></script>
 	<script defer src="https://cloud.umami.is/script.js" data-website-id="18b07b17-18ba-4745-b8ce-25f2d029f10b"></script>
 	<script>
 		document.addEventListener('DOMContentLoaded', function () {

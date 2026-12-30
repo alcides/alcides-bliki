@@ -18,7 +18,7 @@ _MARKDOWN_TAGS = [
     "span", "div", "blockquote", "pre", "code", "hr",
     "ul", "ol", "li", "dd", "dt",
     "img",
-    "a",
+    "a", "acronym",
     "sub", "sup",
     "iframe", "object", "embed", "param", "video", "audio", "source",
     "table", "thead", "tbody", "tfoot", "tr", "th", "td", "caption",
@@ -47,6 +47,7 @@ _EMBED_ATTRS = {
 _ATTRS_BY_TAG = {
     "img": {"src", "alt", "title", "class", "width", "height"},
     "a": {"href", "alt", "title", "class", "rel"},
+    "acronym": {"title"},
     "div": {"class"},
     "span": {"class", "title"},
     "iframe": _IFRAME_ATTRS,

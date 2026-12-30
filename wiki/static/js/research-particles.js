@@ -63,6 +63,22 @@
   if (!context) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let width = 0, height = 0, best, visible = true, worker, ready = false;
+  const cacheKey = 'research-portrait-v1:' + document.querySelector('header img.photo').src;
+  let lastSaved = 0;
+  try {
+    const cached = JSON.parse(localStorage.getItem(cacheKey));
+    if (cached && cached.size === 48 && Number.isSafeInteger(cached.generation) && cached.generation >= 0 &&
+        Number.isFinite(cached.activeMs) && cached.activeMs >= 0 &&
+        Array.isArray(cached.genes) && cached.genes.length === 100 && cached.genes.every(g =>
+          Array.isArray(g.vertices) && g.vertices.length === 6 && g.vertices.every(Number.isFinite) &&
+          Number.isFinite(g.tone) && g.tone >= 0 && g.tone <= 255 &&
+          Number.isFinite(g.alpha) && g.alpha >= .1 && g.alpha <= 1)) best = cached;
+  } catch (_) {}
+  function savePortrait() {
+    if (!best) return;
+    try { localStorage.setItem(cacheKey, JSON.stringify(best)); } catch (_) {}
+    lastSaved = performance.now();
+  }
   function draw() {
     context.clearRect(0, 0, width, height);
     if (!best) return;
@@ -117,15 +133,16 @@
     targetContext.drawImage(photo,(photo.naturalWidth-side)/2,(photo.naturalHeight-side)/2,side,side,0,0,48,48);
     const pixels=targetContext.getImageData(0,0,48,48).data;
     const target=Float32Array.from({length:48*48},(_,i)=>.2126*pixels[i*4]+.7152*pixels[i*4+1]+.0722*pixels[i*4+2]);
-    worker = new Worker(new URL('portrait-evolution-worker.js',document.querySelector('script[src*="research-particles.js"]').src));
+    worker = new Worker(new URL('portrait-evolution-worker.js?v=energy-cache-1',document.querySelector('script[src*="research-particles.js"]').src));
     worker.onmessage=({data})=>{
       best=data;canvas.dataset.generation=data.generation;canvas.dataset.error=data.error;canvas.dataset.population=data.population;
       draw();if (!ready) {ready=true;sync();}
+      if (performance.now() - lastSaved >= 5000) savePortrait();
     };
-    worker.postMessage({type:'init',target},[target.buffer]);
+    worker.postMessage({type:'init',target,cached:best},[target.buffer]);
   };
   photo.src=document.querySelector('header img.photo').src;
-  window.addEventListener('pagehide',()=>worker?.postMessage({type:'run',running:false}));
+  window.addEventListener('pagehide',()=>{savePortrait();worker?.postMessage({type:'run',running:false});});
   window.addEventListener('pageshow',sync);
   resize();
 })();

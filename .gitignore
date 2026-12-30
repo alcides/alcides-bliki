@@ -11,3 +11,18 @@ public/static/.venv
 .env
 .env.*
 *.bak-*
+
+# Local data, generated assets, and private configuration
+/public/media/
+/public/static/
+/backups/
+/drafts/
+/static-mariadocarmocachulo/
+.mypy_cache/
+local_settings.py
+*.db
+*.sqlite3
+*.pem
+*.key
+*.orig
+*.before-*

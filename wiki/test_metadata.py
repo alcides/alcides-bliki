@@ -1,6 +1,9 @@
 from html.parser import HTMLParser
 
+from PIL import Image
+
 from django.contrib.auth.models import User
+from django.contrib.staticfiles import finders
 from django.test import SimpleTestCase, TestCase
 
 from wiki.metadata import preview_description, preview_image
@@ -146,13 +149,24 @@ class PageMetadataTests(TestCase):
             'twitter:card': 'summary_large_image',
             'twitter:title': self.page.title,
             'twitter:description': description,
-            'og:image': 'https://testserver/media/images/alcides_fonseca.jpg',
-            'twitter:image': 'https://testserver/media/images/alcides_fonseca.jpg',
-            'og:image:alt': 'Alcides Fonseca',
-            'twitter:image:alt': 'Alcides Fonseca',
+            'og:image': 'https://testserver/static/images/social-preview.png',
+            'twitter:image': 'https://testserver/static/images/social-preview.png',
+            'og:image:width': '1200',
+            'og:image:height': '630',
+            'og:image:type': 'image/png',
+            'og:image:alt': 'Alcides Fonseca — Making intelligent software more reliable.',
+            'twitter:image:alt': 'Alcides Fonseca — Making intelligent software more reliable.',
         }.items():
             self.assertEqual(head.meta[key], [value])
         self.assertEqual(head.feed_count, 2)
+
+    def test_fallback_asset_is_a_social_card(self):
+        path = finders.find('images/social-preview.png')
+        self.assertIsNotNone(path)
+        with Image.open(path) as image:
+            self.assertEqual(image.format, 'PNG')
+            self.assertEqual(image.size, (1200, 630))
+            image.verify()
 
     def test_attribute_values_are_escaped(self):
         self.page.title = '<b>Quotes</b> " & more'
@@ -171,7 +185,7 @@ class PageMetadataTests(TestCase):
         head = _HeadMetadata(response.content.decode())
         self.assertNotIn('og:type', head.meta)
         self.assertEqual(head.meta['twitter:card'], ['summary_large_image'])
-        self.assertEqual(head.meta['og:image'], ['https://testserver/media/images/alcides_fonseca.jpg'])
+        self.assertEqual(head.meta['og:image'], ['https://testserver/static/images/social-preview.png'])
         self.assertEqual(head.meta['twitter:image'], head.meta['og:image'])
         self.assertEqual(head.canonical, [])
 
@@ -183,5 +197,7 @@ class PageMetadataTests(TestCase):
         self.assertEqual(head.meta['og:image'], ['https://testserver/media/images/diagram.png?x=1&y=2'])
         self.assertEqual(head.meta['twitter:image'], head.meta['og:image'])
         self.assertEqual(head.meta['og:image:alt'], ['A "diagram" & example'])
+        self.assertNotIn('og:image:width', head.meta)
+        self.assertNotIn('og:image:height', head.meta)
         self.assertContains(response, 'content="A &quot;diagram&quot; &amp; example"')
-        self.assertNotIn('https://testserver/media/images/alcides_fonseca.jpg', head.meta['og:image'])
+        self.assertNotIn('https://testserver/static/images/social-preview.png', head.meta['og:image'])

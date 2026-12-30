@@ -1,63 +1,24 @@
-import json
 import logging
 import os
+from threading import Lock, Thread
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
 from django.core.cache import cache
 
-from .models import Page
+from .models import ListeningHistory, Page
 
 
 logger = logging.getLogger(__name__)
 
-LASTFM_USER = "alcidesfonseca"
 BGG_USER = "alcides"
 
-
-def _get_json(url):
-    with urlopen(url, timeout=5) as response:
-        return json.load(response)
-
-
-def _recent_lastfm_tracks():
-    api_key = os.environ.get("LASTFM_API_KEY")
-    if not api_key:
-        return None
-
-    query = urlencode({
-        "method": "user.getrecenttracks",
-        "user": LASTFM_USER,
-        "api_key": api_key,
-        "format": "json",
-        "limit": 100,
-    })
-    try:
-        tracks = _get_json(f"https://ws.audioscrobbler.com/2.0/?{query}")
-        tracks = tracks["recenttracks"]["track"]
-        if not isinstance(tracks, list):
-            tracks = [tracks]
-        recent_tracks = []
-        seen_tracks = set()
-        for track in tracks:
-            artist = track.get("artist", {}).get("#text", "")
-            identity = (track["name"], artist)
-            if identity in seen_tracks:
-                continue
-            seen_tracks.add(identity)
-            recent_tracks.append({
-                "name": track["name"],
-                "artist": artist,
-                "url": track.get("url"),
-                "now_playing": track.get("@attr", {}).get("nowplaying") == "true",
-            })
-            if len(recent_tracks) == 13:
-                break
-        return recent_tracks
-    except (ElementTree.ParseError, KeyError, OSError, ValueError) as error:
-        logger.warning("Could not retrieve Last.fm activity: %s", error)
-        return None
+_activity_refresh_lock = Lock()
+_activity_refreshes = set()
+_ACTIVITY_FRESH_SECONDS = 15 * 60
+_ACTIVITY_STALE_SECONDS = 24 * 60 * 60
+_ACTIVITY_RETRY_SECONDS = 60
 
 
 def _recent_bgg_plays():
@@ -104,11 +65,38 @@ def _recent_bgg_plays():
         return None
 
 
+def _refresh_activity(key, fetcher):
+    """Refresh outside the request, keeping the last good value on failure."""
+    try:
+        value = fetcher()
+        if value is not None:
+            cache.set(key, value or False, _ACTIVITY_STALE_SECONDS)
+        cache.set(
+            f"{key}:fresh", True,
+            _ACTIVITY_FRESH_SECONDS if value is not None else _ACTIVITY_RETRY_SECONDS,
+        )
+    except Exception as error:
+        logger.warning("Activity refresh failed for %s (%s)", key, type(error).__name__)
+        cache.set(f"{key}:fresh", True, _ACTIVITY_RETRY_SECONDS)
+    finally:
+        with _activity_refresh_lock:
+            _activity_refreshes.discard(key)
+
+
 def _cached_activity(key, fetcher):
+    """Return immediately; only one refresh per provider runs in each worker."""
     value = cache.get(key)
-    if value is None:
-        value = fetcher() or False
-        cache.set(key, value, 15 * 60)
+    fresh_key = f"{key}:fresh"
+    if cache.get(fresh_key) is None:
+        with _activity_refresh_lock:
+            if key not in _activity_refreshes and cache.get(fresh_key) is None:
+                _activity_refreshes.add(key)
+                try:
+                    Thread(target=_refresh_activity, args=(key, fetcher), daemon=True).start()
+                except RuntimeError:
+                    _activity_refreshes.discard(key)
+                    cache.set(fresh_key, True, _ACTIVITY_RETRY_SECONDS)
+                    logger.warning("Could not start activity refresh for %s", key)
     return value or None
 
 
@@ -124,6 +112,6 @@ def blogroll(request):
 def current_activity(request):
     """Expose recent listening and playing activity to the shared footer."""
     return {
-        "lastfm_tracks": _cached_activity("lastfm-recent-tracks", _recent_lastfm_tracks),
+        "lastfm_tracks": ListeningHistory.objects.filter(pk=1).values_list("tracks", flat=True).first(),
         "bgg_plays": _cached_activity("bgg-recent-plays", _recent_bgg_plays),
     }

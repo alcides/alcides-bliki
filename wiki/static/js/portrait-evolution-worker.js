@@ -1,6 +1,6 @@
 /* Ten-member, elitist genetic algorithm. Fitness is grayscale pixel MSE. */
 const SIZE = 48, POPULATION = 10, TRIANGLES = 100;
-let target, population, generation = 0, timer;
+let target, population, generation = 0, timer, running = false, activeMs = 0, lastTick;
 const surface = new OffscreenCanvas(SIZE, SIZE);
 const ctx = surface.getContext('2d', {willReadFrequently: true});
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -46,22 +46,38 @@ function breed() {
   return evaluate(genes);
 }
 function publish() {
-  postMessage({genes: population[0].genes, error: population[0].error, generation, population: POPULATION, size: SIZE});
+  postMessage({genes: population[0].genes, error: population[0].error, generation, population: POPULATION, size: SIZE, activeMs});
 }
 function evolve() {
   const next = population.slice(0, 2); // Preserve the best: fitness cannot regress.
   while (next.length < POPULATION) next.push(breed());
   population = next.sort((a,b) => a.error - b.error);
   generation++;
-  if (generation % 4 === 0) publish();
+  if (generation % 4 === 0 || activeMs >= 30000) publish();
+}
+function schedule() {
+  timer = setTimeout(() => {
+    activeMs += performance.now() - lastTick;
+    lastTick = performance.now();
+    evolve();
+    if (running) schedule();
+  }, activeMs >= 30000 ? 2000 : 35);
 }
 onmessage = ({data}) => {
   if (data.type === 'init') {
     target = data.target;
     population = Array.from({length: POPULATION}, () => evaluate(Array.from({length: TRIANGLES}, triangle))).sort((a,b)=>a.error-b.error);
+    if (data.cached) {
+      population.push(evaluate(data.cached.genes));
+      population.sort((a,b)=>a.error-b.error);
+      population.length = POPULATION;
+      generation = data.cached.generation;
+      activeMs = data.cached.activeMs;
+    }
     publish();
   } else if (data.type === 'run') {
-    clearInterval(timer);
-    if (data.running && population) timer = setInterval(evolve, 35);
+    clearTimeout(timer);
+    running = data.running && !!population;
+    if (running) {lastTick = performance.now(); schedule();}
   }
 };

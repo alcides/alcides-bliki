@@ -3,7 +3,7 @@
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
-from django.conf import settings
+from django.templatetags.static import static
 from django.utils.encoding import iri_to_uri
 from django.utils.text import Truncator
 from django_markup.templatetags.markup_tags import apply_markup
@@ -73,6 +73,9 @@ def preview_image(text, page_url):
 
 def default_preview_image(request):
     return {
-        "url": request.build_absolute_uri(urljoin(settings.MEDIA_URL, "images/alcides_fonseca.jpg")),
-        "alt": "Alcides Fonseca",
+        "url": request.build_absolute_uri(static("images/social-preview.png")),
+        "alt": "Alcides Fonseca — Making intelligent software more reliable.",
+        "width": 1200,
+        "height": 630,
+        "type": "image/png",
     }

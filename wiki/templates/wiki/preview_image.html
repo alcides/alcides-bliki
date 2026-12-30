@@ -1,5 +1,10 @@
 {% if preview_image %}
 <meta property="og:image" content="{{ preview_image.url }}" />
+{% if preview_image.width %}
+<meta property="og:image:width" content="{{ preview_image.width }}" />
+<meta property="og:image:height" content="{{ preview_image.height }}" />
+<meta property="og:image:type" content="{{ preview_image.type }}" />
+{% endif %}
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="{{ preview_image.url }}" />
 {% if preview_image.alt %}

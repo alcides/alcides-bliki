@@ -1,24 +1,34 @@
 {% extends "base.html" %}
 
-{% block pagetitle %}{% if tag %}Posts tagged with: {{ tag.name }}{% else %}Latest Pages{% endif %}{% endblock %}
-{% block title %}{% if tag %}Posts tagged with: {{ tag.name }}{% else %}Latest Pages{% endif %}{% endblock %}
+{% block pagetitle %}{% if tag %}Posts tagged with: {{ tag.name }}{% else %}Blog{% endif %}{% endblock %}
+{% block title %}{% if tag %}Posts tagged with: {{ tag.name }}{% else %}Blog{% endif %}{% endblock %}
+
+{% block metadata %}
+{% if tag %}
+<link rel="alternate" type="application/rss+xml" title="Alcides Fonseca — {{ tag.name }}" href="{% url 'tag_feed' tag.slug %}" />
+{% endif %}
+{% endblock %}
 
 {% block content %}
-{% if top_tags %}
+<nav class="tag-filter" aria-label="Filter posts by topic">
+<div class="tag-filter-heading">Browse by topic</div>
 <div class="top_tags">
-	{% for tag in top_tags %}
-		<a href="{% url 'tag_page_list' tag.slug %}" class="tag">{{ tag.name }}</a>
+	<a href="/" class="tag{% if not tag %} is-selected{% endif %}"{% if not tag %} aria-current="page"{% endif %}>All posts</a>
+	{% for topic in top_tags %}
+		<a href="{% url 'tag_page_list' topic.slug %}" class="tag{% if tag.pk == topic.pk %} is-selected{% endif %}"{% if tag.pk == topic.pk %} aria-current="page"{% endif %}>{{ topic.name }} <span class="tag-count">{{ topic.page_count }}</span></a>
 	{% endfor %}
 </div>
-{% endif %}
+</nav>
 
 {% if tag %}
-<h2 class="tag-page-title">Posts tagged as {{ tag.name }}</h2>
+<p style="margin-top: 24px;"><a href="{% url 'tag_feed' tag.slug %}" type="application/rss+xml">Subscribe to the RSS Feed for new {{ tag.name }} posts.</a></p>
 {% endif %}
 
 <div class="pages_list">
 	{% for object in object_list %}
-		{% include "wiki/page.html" %}
+		{% include "wiki/page.html" with in_list=True %}
+	{% empty %}
+		<p>No posts have this tag yet. <a href="/">Browse all posts</a>.</p>
 	{% endfor %}
 </div>
 

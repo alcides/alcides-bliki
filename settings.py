@@ -119,6 +119,6 @@ MARKUP_FILTER = {
 }
 MARKUP_SETTINGS = {
     "markdown": {
-        "extensions": ["footnotes", "fenced_code"],
+        "extensions": ["footnotes", "fenced_code", "tables"],
     },
 }

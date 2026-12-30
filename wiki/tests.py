@@ -1,4 +1,7 @@
+import string
 from datetime import timedelta
+from random import choice
+import unittest
 
 from django.template.defaultfilters import slugify
 from django.test import TestCase, Client, RequestFactory
@@ -13,11 +16,15 @@ from wiki.models import *
 from wiki.widgets import AdminMarkdownPreviewWidget
 
 class PageTestCase(TestCase):
-
+  
+  def randomTitle(self, size = 10):
+    chars = string.digits + string.ascii_letters + " .-_+?!"
+    return "".join([ choice(chars) for i in range(size)])
+  
   def setUp(self):
     self.u =  User.objects.create_user("jsmith", "jsmith@example.com", "test123")
     self.l = Language.objects.create(name="Portuguese",code="pt-PT")
-    self.t = "A page title with punctuation?!"
+    self.t = self.randomTitle() 
     self.slug = slugify(self.t)
     self.c = Page.objects.create(
       title = self.t,
@@ -27,6 +34,12 @@ class PageTestCase(TestCase):
       text = "whatever"
     )
     
+  def tearDown(self):
+    self.u.delete()
+    self.l.delete()
+    PageVersion.objects.filter( id=self.c.id ).delete()
+    self.c.delete()
+
   def singleTestVersioning(self):
     self.count_before = PageVersion.objects.filter(page__id=self.c.id).count()
     self.c.text = self.c.text + " one bit"
@@ -43,7 +56,7 @@ class PageTestCase(TestCase):
     response = c.get("/%s" % self.slug)
     self.assertEqual(response.status_code, 301)
     response = c.get("/%s/" % self.slug)    
-    self.assertEqual(response.status_code, 200)
+    self.assertEqual(response.status_code, 200)    
 
 class MarkdownMarkupTestCase(TestCase):
 
@@ -526,13 +539,14 @@ class BlogRecommendationsTests(TestCase):
       self.assertContains(response, post.title)
     self.assertNotContains(response, posts[5].title)
 
-  def test_does_not_show_recommendations_on_non_blog_pages(self):
+  def test_shows_recommendations_on_tagged_non_blog_pages(self):
     page = self.create_page("About", "about", 0)
     page.tags.add(self.tag)
 
     response = self.client.get("/about/")
 
-    self.assertNotContains(response, "Read next")
+    self.assertContains(response, 'data-reading-map')
+    self.assertEqual(list(response.context['suggested_posts']), [self.current])
 
 
 class BlogrollTests(TestCase):
